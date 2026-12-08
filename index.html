@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- leaflet css link  -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+  <title>Web-GIS Peta Sleman</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    #map {
+      width: 100%;
+      height: 100vh;
+    }
+
+    .legend {
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      line-height: 1.5;
+      color: #333;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+
+    .legend h4 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      text-align: center;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 5px;
+    }
+
+    .legend b {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <!-- leaflet js link  -->
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+  <script>
+
+    var map = L.map("map").setView([-7.65915, 110.48631], 11);
+
+
+    var osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    });
+    osm.addTo(map);
+
+
+    var wmsAdmin = L.tileLayer.wms("http://localhost:8080/geoserver/pgweb/wms", {
+      layers: "pgweb:admin_sleman",
+      format: "image/png",
+      transparent: true,
+      attribution: "Peta Administrasi Sleman"
+    });
+    wmsAdmin.addTo(map);
+
+    var wmsJalan = L.tileLayer.wms("http://localhost:8080/geoserver/pgweb/wms", {
+      layers: "pgweb:jalan_sleman",
+      format: "image/png",
+      transparent: true,
+      attribution: "Jaringan Jalan Sleman"
+    });
+    wmsJalan.addTo(map);
+
+    var wmsRTH = L.tileLayer.wms("https://geoportal.slemankab.go.id/geoserver/geonode/a__3404_50kb_pt_sebaran_ruang_terbuka_hijau_sle/ows", {
+      layers: "geonode:a__3404_50kb_pt_sebaran_ruang_terbuka_hijau_sle", // Nama layer pada geoportal
+      format: "image/png",
+      transparent: true,
+      attribution: "Geoportal Kabupaten Sleman"
+    });
+    wmsRTH.addTo(map);
+
+    var fakultasUGM = L.tileLayer.wms(
+      "http://localhost:8080/geoserver/pgweb/wms",
+      {
+        layers: "pgweb:fakultas_ugm",
+        format: "image/png",
+        transparent: true,
+        version: "1.1.0"
+      }
+    );
+    fakultasUGM.addTo(map);
+
+    var baseMaps = {
+      "Peta Dasar (OSM)": osm
+    };
+
+    var overlayMaps = {
+      "Administrasi Sleman": wmsAdmin,
+      "Jaringan Jalan": wmsJalan,
+      "Ruang Terbuka Hijau": wmsRTH,
+      "Fakultas UGM": fakultasUGM
+    };
+
+    L.control.layers(baseMaps, overlayMaps).addTo(map);
+
+
+    var legend = L.control({ position: "bottomleft" });
+
+    legend.onAdd = function (map) {
+      var div = L.DomUtil.create("div", "info legend");
+      div.innerHTML += "<h4>Legenda Peta</h4>";
+
+      var legendAdmin = "http://localhost:8080/geoserver/pgweb/wms?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&WIDTH=20&HEIGHT=20&LAYER=pgweb:admin_sleman&legend_options=fontName:Arial;fontSize:12";
+      var legendJalan = "http://localhost:8080/geoserver/pgweb/wms?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&WIDTH=20&HEIGHT=20&LAYER=pgweb:jalan_sleman&legend_options=fontName:Arial;fontSize:12";
+      var legendRTH = "https://geoportal.slemankab.go.id/geoserver/geonode/a__3404_50kb_pt_sebaran_ruang_terbuka_hijau_sle/ows?service=WMS&request=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&WIDTH=20&HEIGHT=20&LAYER=geonode:a__3404_50kb_pt_sebaran_ruang_terbuka_hijau_sle&legend_options=fontName:Arial;fontSize:12";
+      var legendFakultas = "http://localhost:8080/geoserver/pgweb/wms?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&WIDTH=20&HEIGHT=20&LAYER=pgweb:fakultas_ugm&legend_options=fontName:Arial;fontSize:12";
+
+      div.innerHTML += '<b>Batas Administrasi:</b>';
+      div.innerHTML += '<img src="' + legendAdmin + '" alt="Legenda Administrasi Sleman">';
+
+      div.innerHTML += '<b>Jaringan Jalan:</b>';
+      div.innerHTML += '<img src="' + legendJalan + '" alt="Legenda Jaringan Jalan">';
+
+      div.innerHTML += '<b>Ruang Terbuka Hijau:</b>';
+      div.innerHTML += '<img src="' + legendRTH + '" alt="Legenda RTH">';
+
+      div.innerHTML += '<b>Lokasi Fakultas UGM:</b>';
+      div.innerHTML += '<img src="' + legendFakultas + '" alt="Legenda Fakultas UGM">';
+
+      return div;
+    };
+
+    legend.addTo(map);
+
+  </script>
+</body>
+
+</html>
